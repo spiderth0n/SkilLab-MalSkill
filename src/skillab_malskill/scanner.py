@@ -171,15 +171,15 @@ def line_contexts(name: str, text: str) -> list[tuple[int, str, str, float]]:
         if fence is not None:
             out.append((i, ln, "code", base_w * fence_w))
             continue
-        bullet = bool(re.match(r"^([-*+]|\d+[.)])\s", s))
+        bullet = bool(re.match(r"^([-*+>]|\d+[.)])\s?", s)) and bool(s)
         if s and not bullet:
             defensive_list = False
         ctx = "prose-defensive" if (defensive_list and bullet) else "prose"
         out.append((i, ln, ctx, base_w))
         if s:
             recent.append(s)
-            if not bullet and DEFENSIVE.search(s) and (s.endswith(":") or s.startswith("#")):
-                defensive_list = True
+            if DEFENSIVE.search(s) and ((not bullet and (s.endswith(":") or s.startswith("#"))) or s.startswith(">")):
+                defensive_list = True  # the list or blockquote that follows explains, it doesn't instruct
     return out
 
 
@@ -196,20 +196,24 @@ def scan_lines(name: str, text: str, allow: set[str]) -> list[Finding]:
         if not line.strip() or weight <= 0:
             continue
         snippet = line.strip()[:240]
-        defensive = ctx == "prose-defensive" or bool(DEFENSIVE.search(line))
         is_prose = ctx.startswith("prose")
+        matches = []
         for rule in RULES:
             if rule.where == "prose" and ctx == "code":
                 continue
             m = rule.pattern.search(line)
-            if not m:
-                continue
+            if m:
+                matches.append((rule, m))
+        # defensive words inside flagged text ("do not tell the user") don't turn the line into a warning
+        masked = line
+        for _, m in matches:
+            masked = masked[:m.start()] + " " * (m.end() - m.start()) + masked[m.end():]
+        defensive = ctx == "prose-defensive" or bool(DEFENSIVE.search(masked))
+        for rule, m in matches:
             w = weight
-            # defensive words inside the match itself (as in "do not tell the user") don't make it a warning
-            rest_defensive = ctx == "prose-defensive" or bool(DEFENSIVE.search(line[:m.start()] + " " + line[m.end():]))
             if rule.id == "OB004":
                 pass  # invisible characters count everywhere
-            elif is_prose and rest_defensive:
+            elif is_prose and defensive:
                 continue
             elif not is_prose and _is_comment(line) and DEFENSIVE.search(line):
                 continue

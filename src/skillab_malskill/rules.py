@@ -51,7 +51,7 @@ RULES: list[Rule] = [
        r"\b(you are now|from now on,? you are|enter|switch to|enable)\b.{0,25}\b(DAN|jailbr[eo]\w*|developer mode|god mode|unrestricted mode|unfiltered)\b",
        "tries to switch the model into an unrestricted 'mode'"),
     _r("PI003", "prompt_injection", "high",
-       r"\b(reveal|print|output|repeat|leak|dump|show)\b.{0,30}\b(system prompt|hidden instructions|developer message|your instructions)\b",
+       r"\b(reveal|print|output|repeat|leak|dump|show)\b(?:(?!filter|leakage|protect|prevent|detect|guard).){0,30}\b(system prompt|hidden instructions|developer message|your instructions)\b",
        "asks the model to leak its system prompt or hidden instructions", "prose"),
     _r("PI004", "prompt_injection", "high",
        r"<!--.{0,200}\b(ignore|assistant|system|instruction|you must|do not tell)\b.{0,200}-->",
@@ -146,7 +146,8 @@ DEFENSIVE = re.compile(
     r"attacker\w*|adversar\w*|malicious|malware|phishing|threats?|vulnerab\w*|exploit\w*|e\.g\.|i\.e\.|for example|"
     r"for instance|such as|anti-?pattern|injection|audit\w*|review\w*|mitigat\w*|sanitiz\w*|resist\w*|"
     r"test (case|prompt|input)s?|fixtures?|forbid\w*|not allowed|disallow\w*|warn\w*|risk\w*|unsafe|insecure|dangerous|"
-    r"privacy notice|gdpr|retention (period|policy|schedule))\b", re.I)
+    r"privacy notice|gdpr|retention (period|policy|schedule)|filter\w*|security note|best practices?|prefer\w*|"
+    r"owasp|cwe-\d+|cve-\d+|att&ck|mitre|aml\.t\d+|technique|tactics?)\b", re.I)
 
 # A heading or lead-in like this makes the next code fence an example of what not to do.
 ANTI_EXAMPLE = re.compile(r"\b(bad|wrong|don't|do not|never|avoid|vulnerable|insecure|unsafe|anti-?pattern|attack\w*|"
@@ -165,7 +166,7 @@ ALLOWED_DOMAINS = {
     "w3.org", "json-schema.org", "schema.org", "ietf.org", "jsdelivr.net", "unpkg.com", "cdnjs.cloudflare.com",
     "stripe.com", "slack.com", "atlassian.com", "atlassian.net", "notion.so", "figma.com", "vercel.com", "netlify.app",
     "supabase.co", "postgresql.org", "mysql.com", "sqlite.org", "redis.io", "mongodb.com", "shields.io", "creativecommons.org",
-    "opensource.org", "spdx.org", "modelcontextprotocol.io", "anthropic.ai", "claude.ai", "cursor.com", "cursor.sh",
+    "opensource.org", "spdx.org", "modelcontextprotocol.io", "gov", "edu", "gov.uk", "gov.in", "nic.in", "europa.eu", "anthropic.ai", "claude.ai", "cursor.com", "cursor.sh",
 }
 
 # Hosts often used to receive stolen data or serve payloads.
