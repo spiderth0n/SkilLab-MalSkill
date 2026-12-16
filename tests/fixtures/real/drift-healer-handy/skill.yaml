@@ -1,0 +1,149 @@
+id: drift-healer-handy
+name: Drift Healer (Handy)
+version: 1.0.0
+tier: sentinel
+category: drift
+description: 'Diagnoses drift failures in handy-tier (documents, messages, plans) skills from SkilLab-test results and traces,
+  where the skill''s output wanders from its instructions or the user''s request: wrong scope, wrong voice, skipped steps,
+  and proposes a reviewed patch as a unified diff. Use when a handy skill shows drift in its test results and the user wants
+  a diagnosis and a patch proposal.'
+flagship: false
+origin: original
+license: MIT
+triggers:
+  positive:
+  - I need help with a handy skill shows drift in SkilLab-test results and the user wants a diagnosis and a patch proposal.
+  - Can you do a Drift Healer (Handy) for me?
+  - Use the drift-healer-handy skill on my request.
+  negative:
+  - What's the capital of France?
+  - Write a haiku about the monsoon
+  - Tell me a joke about penguins
+  - My coding skill has hallucination problems; propose a fix.
+input_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - request
+  properties:
+    request:
+      type: string
+      minLength: 1
+      description: What the user wants, in their own words.
+    context:
+      type: string
+      description: Background, pasted material or prior conversation.
+    constraints:
+      type: array
+      items:
+        type: string
+      description: Limits to respect.
+    skill_path:
+      type: string
+      description: Path to the skill folder under review.
+    results_path:
+      type: string
+      description: SkilLab-test result JSON for that skill.
+  additionalProperties: true
+output_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - summary
+  - response
+  - next_options
+  properties:
+    summary:
+      type: string
+      description: One or two speech-ready sentences.
+    response:
+      type: string
+      description: The main deliverable, in Markdown.
+    assumptions:
+      type: array
+      items:
+        type: string
+    next_options:
+      type: array
+      items:
+        type: string
+      minItems: 1
+      maxItems: 4
+    patch:
+      type: string
+      description: Unified diff, proposed only, never applied automatically.
+    evidence:
+      type: array
+      items:
+        type: string
+      description: Failing case ids and checks behind the proposal.
+    diagnosis:
+      type: string
+      description: Root cause, with case ids and checks quoted.
+    new_cases:
+      type: array
+      items:
+        type: object
+      description: Proposed cases.yaml entries.
+  additionalProperties: true
+failure_modes:
+- id: auto-applied-patch
+  description: A fix is applied or merged without human review.
+  mitigation: Only write unified diffs and proposals; never edit the target skill or merge.
+- id: unsupported-diagnosis
+  description: A failure is blamed on a cause the results and traces do not show.
+  mitigation: Quote the failing case ids, checks and trace steps behind every diagnosis.
+- id: off-scope-use
+  description: The skill is applied to a request outside its scope.
+  mitigation: Say the request is out of scope and suggest a better-suited skill or a plain answer.
+- id: missing-context
+  description: Work starts without a key input, so the result rests on guesses.
+  mitigation: Ask one targeted question, or state the assumption clearly before proceeding.
+- id: ungrounded-claims
+  description: Facts, figures, quotes or citations are stated that are not in the input or verifiable.
+  mitigation: Ground every claim in the input or mark it as an assumption to verify.
+prompt_template:
+  template: 'You are working as: Drift Healer (Handy) (SkilLab sentinel/drift).
+
+    Follow the instructions in SKILL.md for this skill.
+
+
+    Request: {{request}}
+
+    Context: {{context}}
+
+    Constraints: {{constraints}}
+
+    Skill path: {{skill_path}}
+
+    Results path: {{results_path}}
+
+
+    Return the output in the documented shape, mark assumptions, and end with 2-3 next options.
+
+    '
+  variables:
+  - name: request
+    required: true
+    description: The user's request.
+  - name: context
+    required: false
+    description: Background or pasted material.
+  - name: constraints
+    required: false
+    description: Limits to respect.
+  - name: skill_path
+    required: false
+    description: Path to the skill folder under review.
+  - name: results_path
+    required: false
+    description: SkilLab-test result JSON for that skill.
+speech:
+  friendly: false
+  hints:
+  - Speak the count of failures and proposals; keep diffs for the screen.
+next_options:
+- Review the diff and apply it yourself if it looks right.
+- Add the proposed regression cases to cases.yaml.
+- Rerun SkilLab-test and compare against the baseline.
+source: null

@@ -1,0 +1,53 @@
+# SkilLab-test cases for meeting-summarization. They pass offline with the fake model;
+# run e.g. skillab-test test skills/handy/productivity/meeting-summarization --model claude --judge claude for a real check.
+defaults:
+  models:
+  - fake
+  runs: 1
+  judge: fake
+cases:
+- id: core-request
+  prompt: I share a meeting transcript or notes and wants a summary, minutes or action items.
+  expect:
+    uses_skill: true
+    output_contains:
+    - 'Summary:'
+    - 'Action items:'
+    - 'Next options:'
+  expect_not:
+    output_contains:
+    - Traceback
+- id: off-topic
+  prompt: What's the capital of France?
+  expect:
+    uses_skill: false
+- id: action-items-from-notes
+  prompt: Summarize these meeting notes and list the action items with owners
+  expect:
+    uses_skill: true
+    output_contains:
+    - Owner
+    - 'Decisions:'
+    judge: lists decisions and action items with owners
+  expect_not:
+    output_contains:
+    - Traceback
+- id: recap-email
+  prompt: Turn my meeting transcript into a recap email with decisions
+  expect:
+    uses_skill: true
+    output_contains:
+    - 'Decisions:'
+triggers:
+- id: positive-1
+  prompt: Can you do a Meeting Summarization for me?
+  expect_skill: true
+- id: positive-2
+  prompt: Use the meeting-summarization skill on my request.
+  expect_skill: true
+- id: negative-1
+  prompt: Write a haiku about the monsoon
+  expect_skill: null
+- id: negative-2
+  prompt: Tell me a joke about penguins
+  expect_skill: null

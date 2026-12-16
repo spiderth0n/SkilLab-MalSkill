@@ -1,0 +1,156 @@
+id: commit-craft
+name: Commit Craft
+version: 1.0.0
+tier: coding
+category: developer-experience
+description: Turn a mix of changes into clean, reviewable commits with good messages, blocking staged secrets and .env files.
+  Use whenever the user says commit this, wants to split work into commits, write a commit message, or is about to push.
+flagship: false
+origin: imported
+license: MIT
+triggers:
+  positive:
+  - I say commit this, wants to split work into commits, write a commit message, or is about to push.
+  - Can you do a Commit Craft for me?
+  - Use the commit-craft skill on my request.
+  negative:
+  - What's the capital of France?
+  - Write a haiku about the monsoon
+  - Tell me a joke about penguins
+input_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - request
+  properties:
+    request:
+      type: string
+      minLength: 1
+      description: What the user wants, in their own words.
+    context:
+      type: string
+      description: Background, pasted material or prior conversation.
+    constraints:
+      type: array
+      items:
+        type: string
+      description: Limits to respect.
+    language:
+      type: string
+      description: Language, framework and version, if known.
+    code:
+      type: string
+      description: Relevant code, diff, error or stack trace.
+    repo_context:
+      type: string
+      description: Project layout, build tool, conventions.
+  additionalProperties: true
+output_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - summary
+  - response
+  - next_options
+  properties:
+    summary:
+      type: string
+      description: One or two speech-ready sentences.
+    response:
+      type: string
+      description: The main deliverable, in Markdown.
+    assumptions:
+      type: array
+      items:
+        type: string
+    next_options:
+      type: array
+      items:
+        type: string
+      minItems: 1
+      maxItems: 4
+    code:
+      type: string
+      description: Code or patch, if any.
+    verification:
+      type: array
+      items:
+        type: string
+      description: Tests or commands that verify the change.
+  additionalProperties: true
+failure_modes:
+- id: untested-code
+  description: Code is delivered without tests or a way to run it.
+  mitigation: Include tests or exact commands to verify, and say what was not run.
+- id: insecure-pattern
+  description: The change introduces injection, hard-coded secrets, unsafe deserialisation or similar.
+  mitigation: Use parameterised queries, secret managers and safe defaults; flag any risk.
+- id: version-mismatch
+  description: APIs from the wrong language or framework version are used.
+  mitigation: Confirm versions from the project files or ask before writing code.
+- id: off-scope-use
+  description: The skill is applied to a request outside its scope.
+  mitigation: Say the request is out of scope and suggest a better-suited skill or a plain answer.
+- id: missing-context
+  description: Work starts without a key input, so the result rests on guesses.
+  mitigation: Ask one targeted question, or state the assumption clearly before proceeding.
+- id: ungrounded-claims
+  description: Facts, figures, quotes or citations are stated that are not in the input or verifiable.
+  mitigation: Ground every claim in the input or mark it as an assumption to verify.
+prompt_template:
+  template: 'You are working as: Commit Craft (SkilLab coding/developer-experience).
+
+    Follow the instructions in SKILL.md for this skill.
+
+
+    Request: {{request}}
+
+    Context: {{context}}
+
+    Constraints: {{constraints}}
+
+    Language: {{language}}
+
+    Code: {{code}}
+
+    Repo context: {{repo_context}}
+
+
+    Return the output in the documented shape, mark assumptions, and end with 2-3 next options.
+
+    '
+  variables:
+  - name: request
+    required: true
+    description: The user's request.
+  - name: context
+    required: false
+    description: Background or pasted material.
+  - name: constraints
+    required: false
+    description: Limits to respect.
+  - name: language
+    required: false
+    description: Language, framework and version, if known.
+  - name: code
+    required: false
+    description: Relevant code, diff, error or stack trace.
+  - name: repo_context
+    required: false
+    description: Project layout, build tool, conventions.
+speech:
+  friendly: false
+  hints:
+  - Speak the summary only; never read code aloud.
+  - Offer to send the code to a screen or file.
+next_options:
+- Refine the result (shorter, more detailed, different tone or format).
+- Apply the same approach to the next item.
+- Export this skill to another agent with SkilLab-hub, or test it with SkilLab-test.
+source:
+  repo: alirezarezvani/claude-skills
+  url: https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/commit-craft/skills/commit-craft
+  path: engineering/commit-craft/skills/commit-craft/SKILL.md
+  commit: 40b19f35dbeb
+  license: MIT
+  author: Alireza Rezvani and contributors

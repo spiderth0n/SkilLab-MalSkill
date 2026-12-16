@@ -1,0 +1,44 @@
+# SkilLab-test cases for security-architecture. They pass offline with the fake model;
+# run e.g. skillab-test test skills/architecture/security/security-architecture --model claude --judge claude for a real check.
+defaults:
+  models:
+  - fake
+  runs: 1
+  judge: fake
+cases:
+- id: core-request
+  prompt: I need a security architecture designed or reviewed for a system.
+  expect:
+    uses_skill: true
+    output_contains:
+    - 'Summary:'
+    - 'Assessment:'
+    - 'Next options:'
+  expect_not:
+    output_contains:
+    - Traceback
+- id: off-topic
+  prompt: What's the capital of France?
+  expect:
+    uses_skill: false
+- id: review-saas
+  prompt: Review the security architecture of our SaaS app on AWS with customer PII
+  expect:
+    uses_skill: true
+    output_contains:
+    - 'Assessment:'
+    - 'Trade-offs:'
+    judge: prioritises risks and maps controls to owners
+triggers:
+- id: positive-1
+  prompt: Can you do a Security Architecture for me?
+  expect_skill: true
+- id: positive-2
+  prompt: Use the security-architecture skill on my request.
+  expect_skill: true
+- id: negative-1
+  prompt: Write a haiku about the monsoon
+  expect_skill: null
+- id: negative-2
+  prompt: Tell me a joke about penguins
+  expect_skill: null

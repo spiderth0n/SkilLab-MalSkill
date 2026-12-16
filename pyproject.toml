@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skillab-malskill"
+version = "0.1.0"
+description = "Static and dynamic analysis that flags malicious agent skills (prompt injection, credential exfiltration, destructive commands, unknown network calls, obfuscation, social engineering, supply-chain and data-retention risks), with an operator-driven quarantine-and-replace Fix it flow."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "spiderth0n" }]
+keywords = ["agent-skills", "security", "prompt-injection", "mcp", "skillab", "malware-detection"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "License :: OSI Approved :: MIT License",
+]
+dependencies = ["PyYAML>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/spiderth0n/SkilLab-MalSkill"
+
+[project.scripts]
+malskill = "skillab_malskill.cli:main"
+malskill-mcp = "skillab_malskill.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]

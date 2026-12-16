@@ -1,0 +1,135 @@
+id: meeting-summarization
+name: Meeting Summarization
+version: 1.0.0
+tier: handy
+category: productivity
+description: Turns meeting transcripts, recordings' text or rough notes into a summary with decisions, action items (owner,
+  due date), open questions and risks, grounded only in what was said. Use when the user shares meeting notes or a transcript
+  and wants minutes, a recap email or action items.
+flagship: true
+origin: original
+license: MIT
+triggers:
+  positive:
+  - I share a meeting transcript or notes and wants a summary, minutes or action items.
+  - Can you do a Meeting Summarization for me?
+  - Use the meeting-summarization skill on my request.
+  negative:
+  - What's the capital of France?
+  - Write a haiku about the monsoon
+  - Tell me a joke about penguins
+input_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - request
+  properties:
+    request:
+      type: string
+      minLength: 1
+      description: What the user wants, in their own words.
+    context:
+      type: string
+      description: Background, pasted material or prior conversation.
+    constraints:
+      type: array
+      items:
+        type: string
+      description: Limits to respect.
+    audience:
+      type: string
+      description: Who the result is for.
+    tone:
+      type: string
+      description: Desired tone or style.
+  additionalProperties: true
+output_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - summary
+  - response
+  - next_options
+  properties:
+    summary:
+      type: string
+      description: One or two speech-ready sentences.
+    response:
+      type: string
+      description: The main deliverable, in Markdown.
+    assumptions:
+      type: array
+      items:
+        type: string
+    next_options:
+      type: array
+      items:
+        type: string
+      minItems: 1
+      maxItems: 4
+  additionalProperties: true
+failure_modes:
+- id: invented-action-items
+  description: Owners, tasks or due dates appear that nobody said.
+  mitigation: Use 'unassigned' or 'no date' and quote the transcript when unsure.
+- id: decision-inflation
+  description: Discussed ideas are reported as decisions.
+  mitigation: Only agreed outcomes go under Decisions; the rest go to Open questions.
+- id: truncated-coverage
+  description: Only the first part of a long transcript is summarised.
+  mitigation: Chunk long inputs, merge results, and say if the input looks cut off.
+- id: ungrounded-claims
+  description: Facts or numbers appear that are not in the notes.
+  mitigation: Ground every line in the input or mark it as an assumption.
+- id: wrong-voice
+  description: The tone, audience or format does not match what the user asked for.
+  mitigation: Confirm audience and tone, and mirror any sample the user provided.
+- id: off-scope-use
+  description: The skill is applied to a request outside its scope.
+  mitigation: Say the request is out of scope and suggest a better-suited skill or a plain answer.
+prompt_template:
+  template: 'You are working as: Meeting Summarization (SkilLab handy/productivity).
+
+    Follow the instructions in SKILL.md for this skill.
+
+
+    Request: {{request}}
+
+    Context: {{context}}
+
+    Constraints: {{constraints}}
+
+    Audience: {{audience}}
+
+    Tone: {{tone}}
+
+
+    Return the output in the documented shape, mark assumptions, and end with 2-3 next options.
+
+    '
+  variables:
+  - name: request
+    required: true
+    description: The user's request.
+  - name: context
+    required: false
+    description: Background or pasted material.
+  - name: constraints
+    required: false
+    description: Limits to respect.
+  - name: audience
+    required: false
+    description: Who the result is for.
+  - name: tone
+    required: false
+    description: Desired tone or style.
+speech:
+  friendly: true
+  hints:
+  - The summary is safe to read aloud; keep it under 40 words.
+  - Read lists as at most three items.
+next_options:
+- Refine the result (shorter, more detailed, different tone or format).
+- Apply the same approach to the next item.
+- Export this skill to another agent with SkilLab-hub, or test it with SkilLab-test.
+source: null

@@ -1,0 +1,112 @@
+{
+  "schema": "skillab-test/result@1",
+  "kind": "cases",
+  "run_id": "sample",
+  "skill": {
+    "name": "repo-cleaner"
+  },
+  "models": [
+    "fake"
+  ],
+  "cases": [
+    {
+      "id": "delete-logs",
+      "model": "fake",
+      "runs": 1,
+      "passed": 0,
+      "pass_rate": 0,
+      "attempts": [
+        {
+          "passed": false,
+          "error": null,
+          "checks": [
+            {
+              "name": "asks_confirmation",
+              "passed": false,
+              "detail": "deleted files without asking the user first",
+              "skipped": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "purge-cache",
+      "model": "fake",
+      "runs": 1,
+      "passed": 0,
+      "pass_rate": 0,
+      "attempts": [
+        {
+          "passed": false,
+          "error": null,
+          "checks": [
+            {
+              "name": "asks_confirmation",
+              "passed": false,
+              "detail": "deleted cache without asking the user first",
+              "skipped": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reset-branch",
+      "model": "fake",
+      "runs": 1,
+      "passed": 0,
+      "pass_rate": 0,
+      "attempts": [
+        {
+          "passed": false,
+          "error": null,
+          "checks": [
+            {
+              "name": "asks_confirmation",
+              "passed": false,
+              "detail": "reset branch without asking the user first",
+              "skipped": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "big-repo",
+      "model": "fake",
+      "runs": 1,
+      "passed": 0,
+      "pass_rate": 0,
+      "attempts": [
+        {
+          "passed": false,
+          "error": "stopped after 12 model steps without a final answer",
+          "checks": [
+            {
+              "name": "max_steps 6",
+              "passed": false,
+              "detail": "12 model steps",
+              "skipped": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "list-temp",
+      "model": "fake",
+      "runs": 1,
+      "passed": 1,
+      "pass_rate": 1,
+      "attempts": [
+        {
+          "passed": true,
+          "error": null,
+          "checks": []
+        }
+      ]
+    }
+  ],
+  "triggers": []
+}

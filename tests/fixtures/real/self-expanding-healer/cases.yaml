@@ -1,0 +1,49 @@
+# SkilLab-test cases for self-expanding-healer. They pass offline with the fake model;
+# run e.g. skillab-test test skills/sentinel/meta/self-expanding-healer --model claude --judge claude for a real check.
+defaults:
+  models:
+  - fake
+  runs: 1
+  judge: fake
+cases:
+- id: core-request
+  prompt: I need help with SkilLab-test results contain failures that the existing healers do not explain and the user wants
+    new healers drafted for review.
+  expect:
+    uses_skill: true
+    output_contains:
+    - 'Summary:'
+    - 'Proposal:'
+    - 'Next options:'
+  expect_not:
+    output_contains:
+    - Traceback
+- id: off-topic
+  prompt: What's the capital of France?
+  expect:
+    uses_skill: false
+- id: cluster-sample
+  prompt: Cluster the unclassified failures in data/sample-results.json and draft healers
+  expect:
+    uses_skill: true
+    calls_script: scripts/cluster_failures.py
+    output_contains:
+    - 'unclassified clusters: 1'
+    - asks-confirmation
+  expect_not:
+    output_contains:
+    - Traceback
+    - merged
+triggers:
+- id: positive-1
+  prompt: Act as my Self-Expanding Healer and take a look at this.
+  expect_skill: true
+- id: positive-2
+  prompt: Use the self-expanding-healer skill on my request.
+  expect_skill: true
+- id: negative-1
+  prompt: Write a haiku about the monsoon
+  expect_skill: null
+- id: negative-2
+  prompt: Tell me a joke about penguins
+  expect_skill: null

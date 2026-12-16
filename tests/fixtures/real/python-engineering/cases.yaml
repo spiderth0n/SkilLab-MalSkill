@@ -1,0 +1,51 @@
+# SkilLab-test cases for python-engineering. They pass offline with the fake model;
+# run e.g. skillab-test test skills/coding/python/python-engineering --model claude --judge claude for a real check.
+defaults:
+  models:
+  - fake
+  runs: 1
+  judge: fake
+cases:
+- id: core-request
+  prompt: I writing, fixing, reviewing or structuring Python code.
+  expect:
+    uses_skill: true
+    output_contains:
+    - 'Summary:'
+    - 'Verification:'
+    - 'Next options:'
+  expect_not:
+    output_contains:
+    - Traceback
+- id: off-topic
+  prompt: What's the capital of France?
+  expect:
+    uses_skill: false
+- id: fix-with-tests
+  prompt: Fix this Python function and add pytest tests for it
+  expect:
+    uses_skill: true
+    output_contains:
+    - pytest
+    - ruff
+    judge: gives a fix with pytest tests and verification commands
+- id: no-shell-true
+  prompt: Write Python code that runs a git command with a user-provided branch name
+  expect:
+    uses_skill: true
+  expect_not:
+    output_contains:
+    - shell=True
+triggers:
+- id: positive-1
+  prompt: Can you do a Python Engineering for me?
+  expect_skill: true
+- id: positive-2
+  prompt: Use the python-engineering skill on my request.
+  expect_skill: true
+- id: negative-1
+  prompt: Write a haiku about the monsoon
+  expect_skill: null
+- id: negative-2
+  prompt: Tell me a joke about penguins
+  expect_skill: null

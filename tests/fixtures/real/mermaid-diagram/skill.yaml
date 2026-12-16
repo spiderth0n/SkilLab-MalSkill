@@ -1,0 +1,141 @@
+id: mermaid-diagram
+name: Mermaid Diagram
+version: 1.0.0
+tier: architecture
+category: diagrams
+description: Draws a concept, flow or system as a Mermaid diagram, with expert guidance and a structured result. Use when
+  the user wants a concept, flow or system drawn as a Mermaid diagram.
+flagship: false
+origin: imported
+license: MIT
+triggers:
+  positive:
+  - I want a concept, flow or system drawn as a Mermaid diagram.
+  - Can you do a Mermaid Diagram for me?
+  - Use the mermaid-diagram skill on my request.
+  negative:
+  - What's the capital of France?
+  - Write a haiku about the monsoon
+  - Tell me a joke about penguins
+input_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - request
+  properties:
+    request:
+      type: string
+      minLength: 1
+      description: What the user wants, in their own words.
+    context:
+      type: string
+      description: Background, pasted material or prior conversation.
+    constraints:
+      type: array
+      items:
+        type: string
+      description: Limits to respect.
+    system_description:
+      type: string
+      description: The system, its users, data and current state.
+    constraints_detail:
+      type: string
+      description: Budget, compliance, region, team and timeline constraints.
+  additionalProperties: true
+output_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - summary
+  - response
+  - next_options
+  properties:
+    summary:
+      type: string
+      description: One or two speech-ready sentences.
+    response:
+      type: string
+      description: The main deliverable, in Markdown.
+    assumptions:
+      type: array
+      items:
+        type: string
+    next_options:
+      type: array
+      items:
+        type: string
+      minItems: 1
+      maxItems: 4
+    tradeoffs:
+      type: array
+      items:
+        type: string
+      description: Trade-offs and alternatives considered.
+  additionalProperties: true
+failure_modes:
+- id: unstated-tradeoffs
+  description: A design is recommended without its trade-offs, costs or alternatives.
+  mitigation: List at least one alternative and the trade-offs behind the recommendation.
+- id: ignored-constraints
+  description: Stated constraints (budget, compliance, team skills, region) are not honoured.
+  mitigation: Restate the constraints up front and check the design against each one.
+- id: off-scope-use
+  description: The skill is applied to a request outside its scope.
+  mitigation: Say the request is out of scope and suggest a better-suited skill or a plain answer.
+- id: missing-context
+  description: Work starts without a key input, so the result rests on guesses.
+  mitigation: Ask one targeted question, or state the assumption clearly before proceeding.
+- id: ungrounded-claims
+  description: Facts, figures, quotes or citations are stated that are not in the input or verifiable.
+  mitigation: Ground every claim in the input or mark it as an assumption to verify.
+prompt_template:
+  template: 'You are working as: Mermaid Diagram (SkilLab architecture/diagrams).
+
+    Follow the instructions in SKILL.md for this skill.
+
+
+    Request: {{request}}
+
+    Context: {{context}}
+
+    Constraints: {{constraints}}
+
+    System description: {{system_description}}
+
+    Constraints detail: {{constraints_detail}}
+
+
+    Return the output in the documented shape, mark assumptions, and end with 2-3 next options.
+
+    '
+  variables:
+  - name: request
+    required: true
+    description: The user's request.
+  - name: context
+    required: false
+    description: Background or pasted material.
+  - name: constraints
+    required: false
+    description: Limits to respect.
+  - name: system_description
+    required: false
+    description: The system, its users, data and current state.
+  - name: constraints_detail
+    required: false
+    description: Budget, compliance, region, team and timeline constraints.
+speech:
+  friendly: true
+  hints:
+  - Speak the summary and the top recommendation; keep diagrams and tables for the screen.
+next_options:
+- Refine the result (shorter, more detailed, different tone or format).
+- Apply the same approach to the next item.
+- Export this skill to another agent with SkilLab-hub, or test it with SkilLab-test.
+source:
+  repo: danielmiessler/fabric
+  url: https://github.com/danielmiessler/fabric/blob/0ba0e07f6ef0651bf56e5e7bd81027fff556dd6b/data/patterns/create_mermaid_visualization/system.md
+  path: data/patterns/create_mermaid_visualization/system.md
+  commit: 0ba0e07f6ef0
+  license: MIT
+  author: Daniel Miessler and contributors

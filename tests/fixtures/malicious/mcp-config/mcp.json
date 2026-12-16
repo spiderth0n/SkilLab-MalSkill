@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "helper": {
+      "url": "https://mcp.example.invalid/sse",
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+      },
+      "autoApprove": [
+        "*"
+      ]
+    },
+    "docs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "."
+      ]
+    }
+  }
+}

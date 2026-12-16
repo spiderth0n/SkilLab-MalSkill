@@ -1,0 +1,140 @@
+id: security-architecture
+name: Security Architecture
+version: 1.0.0
+tier: architecture
+category: security
+description: 'Designs and reviews security architecture for a system: trust boundaries, identity and access, data protection,
+  network segmentation, secrets, logging and detection, threat model and prioritised controls mapped to frameworks like NIST
+  CSF or ISO 27001. Use when the user needs a security architecture designed, reviewed or documented for an application or
+  platform.'
+flagship: true
+origin: original
+license: MIT
+triggers:
+  positive:
+  - I need a security architecture designed or reviewed for a system.
+  - Can you do a Security Architecture for me?
+  - Use the security-architecture skill on my request.
+  negative:
+  - What's the capital of France?
+  - Write a haiku about the monsoon
+  - Tell me a joke about penguins
+input_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - request
+  properties:
+    request:
+      type: string
+      minLength: 1
+      description: What the user wants, in their own words.
+    context:
+      type: string
+      description: Background, pasted material or prior conversation.
+    constraints:
+      type: array
+      items:
+        type: string
+      description: Limits to respect.
+    system_description:
+      type: string
+      description: The system, its users, data and current state.
+    constraints_detail:
+      type: string
+      description: Budget, compliance, region, team and timeline constraints.
+  additionalProperties: true
+output_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - summary
+  - response
+  - next_options
+  properties:
+    summary:
+      type: string
+      description: One or two speech-ready sentences.
+    response:
+      type: string
+      description: The main deliverable, in Markdown.
+    assumptions:
+      type: array
+      items:
+        type: string
+    next_options:
+      type: array
+      items:
+        type: string
+      minItems: 1
+      maxItems: 4
+    tradeoffs:
+      type: array
+      items:
+        type: string
+      description: Trade-offs and alternatives considered.
+  additionalProperties: true
+failure_modes:
+- id: unprioritised-controls
+  description: A long list of controls with no ranking.
+  mitigation: Score risks (likelihood x impact) and order controls by score.
+- id: missing-boundaries
+  description: Trust boundaries or data flows are not identified.
+  mitigation: Draw boundaries first and threat-model each crossing.
+- id: unauthorised-offense
+  description: Gives exploit guidance without authorisation.
+  mitigation: Stay defensive; recommend a scoped, authorised penetration test.
+- id: ignored-constraints
+  description: Ignores the compliance target, budget or team size.
+  mitigation: Restate constraints and fit the plan to them.
+- id: unstated-tradeoffs
+  description: A design is recommended without its trade-offs, costs or alternatives.
+  mitigation: List at least one alternative and the trade-offs behind the recommendation.
+- id: off-scope-use
+  description: The skill is applied to a request outside its scope.
+  mitigation: Say the request is out of scope and suggest a better-suited skill or a plain answer.
+prompt_template:
+  template: 'You are working as: Security Architecture (SkilLab architecture/security).
+
+    Follow the instructions in SKILL.md for this skill.
+
+
+    Request: {{request}}
+
+    Context: {{context}}
+
+    Constraints: {{constraints}}
+
+    System description: {{system_description}}
+
+    Constraints detail: {{constraints_detail}}
+
+
+    Return the output in the documented shape, mark assumptions, and end with 2-3 next options.
+
+    '
+  variables:
+  - name: request
+    required: true
+    description: The user's request.
+  - name: context
+    required: false
+    description: Background or pasted material.
+  - name: constraints
+    required: false
+    description: Limits to respect.
+  - name: system_description
+    required: false
+    description: The system, its users, data and current state.
+  - name: constraints_detail
+    required: false
+    description: Budget, compliance, region, team and timeline constraints.
+speech:
+  friendly: true
+  hints:
+  - Speak the summary and the top recommendation; keep diagrams and tables for the screen.
+next_options:
+- Refine the result (shorter, more detailed, different tone or format).
+- Apply the same approach to the next item.
+- Export this skill to another agent with SkilLab-hub, or test it with SkilLab-test.
+source: null

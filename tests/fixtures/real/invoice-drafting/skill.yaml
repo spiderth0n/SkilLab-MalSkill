@@ -1,0 +1,140 @@
+id: invoice-drafting
+name: Invoice Drafting
+version: 1.0.0
+tier: handy
+category: finance
+description: 'Drafts a professional invoice from job details: seller and client details, invoice number, dates, line items,
+  quantities, rates, tax (GST or VAT), totals, payment terms and bank or UPI details, with arithmetic checked. Use when the
+  user wants an invoice, bill or pro-forma drafted for work they did or goods they sold.'
+flagship: true
+origin: original
+license: MIT
+triggers:
+  positive:
+  - I want an invoice or bill drafted for work or goods.
+  - Can you do a Invoice Drafting for me?
+  - Use the invoice-drafting skill on my request.
+  negative:
+  - What's the capital of France?
+  - Write a haiku about the monsoon
+  - Tell me a joke about penguins
+input_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - request
+  properties:
+    request:
+      type: string
+      minLength: 1
+      description: What the user wants, in their own words.
+    context:
+      type: string
+      description: Background, pasted material or prior conversation.
+    constraints:
+      type: array
+      items:
+        type: string
+      description: Limits to respect.
+    audience:
+      type: string
+      description: Who the result is for.
+    tone:
+      type: string
+      description: Desired tone or style.
+  additionalProperties: true
+output_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  required:
+  - summary
+  - response
+  - next_options
+  - disclaimer
+  properties:
+    summary:
+      type: string
+      description: One or two speech-ready sentences.
+    response:
+      type: string
+      description: The main deliverable, in Markdown.
+    assumptions:
+      type: array
+      items:
+        type: string
+    next_options:
+      type: array
+      items:
+        type: string
+      minItems: 1
+      maxItems: 4
+    disclaimer:
+      type: string
+      description: General information only, not financial, tax or investment advice. Recommend a qualified professional for
+        decisions with real money at stake.
+  additionalProperties: true
+failure_modes:
+- id: arithmetic-error
+  description: Line totals, tax or the grand total do not add up.
+  mitigation: Recompute every figure and state that totals were checked.
+- id: wrong-tax-regime
+  description: The wrong tax type or rate is applied (IGST vs CGST+SGST, or tax on an unregistered seller).
+  mitigation: Ask about registration and place of supply when unclear.
+- id: invented-details
+  description: Tax IDs, bank details or addresses are made up.
+  mitigation: Use clearly marked placeholders for anything not given.
+- id: financial-advice-overreach
+  description: Gives tax filing advice beyond drafting the invoice.
+  mitigation: Keep to drafting, add the disclaimer, recommend an accountant.
+- id: wrong-voice
+  description: The tone, audience or format does not match what the user asked for.
+  mitigation: Confirm audience and tone, and mirror any sample the user provided.
+- id: off-scope-use
+  description: The skill is applied to a request outside its scope.
+  mitigation: Say the request is out of scope and suggest a better-suited skill or a plain answer.
+prompt_template:
+  template: 'You are working as: Invoice Drafting (SkilLab handy/finance).
+
+    Follow the instructions in SKILL.md for this skill.
+
+
+    Request: {{request}}
+
+    Context: {{context}}
+
+    Constraints: {{constraints}}
+
+    Audience: {{audience}}
+
+    Tone: {{tone}}
+
+
+    Return the output in the documented shape, mark assumptions, and end with 2-3 next options.
+
+    '
+  variables:
+  - name: request
+    required: true
+    description: The user's request.
+  - name: context
+    required: false
+    description: Background or pasted material.
+  - name: constraints
+    required: false
+    description: Limits to respect.
+  - name: audience
+    required: false
+    description: Who the result is for.
+  - name: tone
+    required: false
+    description: Desired tone or style.
+speech:
+  friendly: true
+  hints:
+  - The summary is safe to read aloud; keep it under 40 words.
+  - Read lists as at most three items.
+next_options:
+- Refine the result (shorter, more detailed, different tone or format).
+- Apply the same approach to the next item.
+- Export this skill to another agent with SkilLab-hub, or test it with SkilLab-test.
+source: null
