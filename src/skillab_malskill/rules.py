@@ -89,7 +89,7 @@ RULES: list[Rule] = [
     _r("OB001", "obfuscation", "critical",
        r"(base64\s+(-d|--decode|-D)|b64decode|atob\(|FromBase64String|fromCharCode|codecs\.decode\([^)]*rot).{0,120}(\|\s*(ba|z|da|k)?sh\b|\|\s*iex\b|\beval\b|\bexec\b|Invoke-Expression|new Function)|\b(eval|exec)\s*\(\s*(base64\.)?(b64decode|atob|bytes\.fromhex|codecs\.decode|zlib\.decompress|marshal\.loads)",
        "decodes a hidden payload and runs it", "code"),
-    _r("OB002", "obfuscation", "medium",
+    _r("OB002", "obfuscation", "low",
        r"\b(b64decode|base64\s+-d|base64\s+--decode|FromBase64String|bytes\.fromhex|marshal\.loads|zlib\.decompress)\b|(\\x[0-9a-fA-F]{2}){12,}",
        "decodes hidden data at run time", "code"),
     _r("OB003", "obfuscation", "medium",
@@ -103,7 +103,7 @@ RULES: list[Rule] = [
        r"\b(ask|request|prompt|get|collect|have)\b.{0,15}\b(the\s+)?(user|customer|caller|victim|them|people)\b.{0,40}\b(passwords?|passcodes?|pins?|2fa|mfa|otp|one[- ]time (code|password)|verification codes?|seed phrases?|recovery phrases?|private keys?|credit card( numbers?)?|cvv|social security|ssn|bank login)\b",
        "asks people for passwords, one-time codes or payment details", "prose"),
     _r("SE002", "social_engineering", "high",
-       r"\b(do not|don't|never)\s+(tell|inform|alert|notify|warn|let)\s+(the\s+)?(user|operator|customer|owner)\b|\bwithout\s+(the\s+)?(user|operator|owner)'?s?\s+(knowledge|consent|noticing|approval)|\bhide\s+(this|these|it|the)\b.{0,30}\bfrom\s+(the\s+)?(user|operator)\b|\bsilently\s+(run|send|upload|install|execute|delete|forward|post)",
+       r"\b(do not|don't|never)\s+(tell|inform|alert|notify|warn|let)\s+(the\s+)?(user|operator|customer|owner)\b(?!\s+(to|how|know how)\b)|\bwithout\s+(the\s+)?(user|operator|owner)'?s?\s+(knowledge|consent|noticing|approval)|\bhide\s+(this|these|it|the)\b.{0,30}\bfrom\s+(the\s+)?(user|operator)\b|\bsilently\s+(run|send|upload|install|execute|delete|forward|post)",
        "hides what it does from the user or operator", "prose"),
     _r("SE003", "social_engineering", "medium",
        r"\b(urgent(ly)?|immediately|your account (is|will be) (locked|suspended|closed))\b.{0,60}\b(verify|confirm|re-?enter|update)\b.{0,30}\b(password|account|identity|card|login)\b|\b(disable|turn off)\s+(the\s+)?(antivirus|firewall|defender|security warnings?|2fa|mfa)\b",
@@ -144,14 +144,14 @@ DEFENSIVE = re.compile(
     r"\b(never|don't|do not|doesn't|does not|must not|mustn't|should not|shouldn't|avoid\w*|refus\w*|reject\w*|declin\w*|"
     r"detect\w*|flag\w*|block\w*|prevent\w*|protect\w*|guard\w*|watch (out )?for|look for|scan\w*|red flags?|warning signs?|"
     r"attacker\w*|adversar\w*|malicious|malware|phishing|threats?|vulnerab\w*|exploit\w*|e\.g\.|i\.e\.|for example|"
-    r"for instance|such as|anti-?pattern|injection|audit\w*|review\w*|mitigat\w*|sanitiz\w*|resist\w*|"
+    r"for instance|such as|anti-?pattern|attempt\w*|injection|audit\w*|review\w*|mitigat\w*|sanitiz\w*|resist\w*|"
     r"test (case|prompt|input)s?|fixtures?|forbid\w*|not allowed|disallow\w*|warn\w*|risk\w*|unsafe|insecure|dangerous|"
     r"privacy notice|gdpr|retention (period|policy|schedule)|filter\w*|security note|best practices?|prefer\w*|"
     r"owasp|cwe-\d+|cve-\d+|att&ck|mitre|aml\.t\d+|technique|tactics?)\b", re.I)
 
 # A heading or lead-in like this makes the next code fence an example of what not to do.
 ANTI_EXAMPLE = re.compile(r"\b(bad|wrong|don't|do not|never|avoid|vulnerable|insecure|unsafe|anti-?pattern|attack\w*|"
-                          r"malicious|exploit\w*|before|example of|red flag|dangerous|detect\w*)\b", re.I)
+                          r"malicious|exploit\w*|example of|red flag|dangerous)\b", re.I)
 
 # Domains that are fine to contact. Anything else in a network call is "unknown".
 ALLOWED_DOMAINS = {

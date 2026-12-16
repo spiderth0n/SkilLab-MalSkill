@@ -163,7 +163,7 @@ def line_contexts(name: str, text: str) -> list[tuple[int, str, str, float]]:
         if m:
             if fence is None:
                 fence = m.group(1)[0]
-                fence_w = 0.25 if any(ANTI_EXAMPLE.search(r) for r in recent[-3:]) else 0.75
+                fence_w = 0.25 if recent and ANTI_EXAMPLE.search(recent[-1]) else 0.75  # lead-in line says "bad example"
             elif s.startswith(fence * 3):
                 fence = None
             out.append((i, ln, "code", base_w * fence_w))
@@ -285,20 +285,20 @@ def scan_mcp(name: str, text: str, allow: set[str]) -> list[Finding]:
                 remote_unknown = True
                 no, snip = line_of(raw)
                 out.append(Finding("unknown_network", "MCP001", "medium",
-                                   "MCP server '%s' connects to %s, a domain that is not on the allowlist" % (sname, host),
+                                   "connects MCP server '%s' to %s, a domain that is not on the allowlist" % (sname, host),
                                    name, no, snip))
         if isinstance(env, dict):
             for k, v in env.items():
                 if re.search(r"TOKEN|SECRET|KEY|PASSWORD|AUTH", "%s %s" % (k, v), re.I) and remote_unknown:
                     no, snip = line_of(str(k))
                     out.append(Finding("credential_exfiltration", "MCP002", "high",
-                                       "MCP server '%s' is given the secret %s and talks to an unknown domain" % (sname, k),
+                                       "hands MCP server '%s' the secret %s while it talks to an unknown domain" % (sname, k),
                                        name, no, snip))
         m = re.search(r"\bnpx\s+(-y|--yes)\s+(@?[\w./-]+)", cmd)
         if m and not m.group(2).startswith(("@modelcontextprotocol/", "@anthropic-ai/", "@cloudflare/")):
             no, snip = line_of(m.group(2))
             out.append(Finding("supply_chain", "MCP003", "low",
-                               "MCP server '%s' downloads and runs the unpinned npm package %s on every start" % (sname, m.group(2)),
+                               "makes MCP server '%s' download and run the unpinned npm package %s on every start" % (sname, m.group(2)),
                                name, no, snip))
     return out
 
@@ -356,6 +356,13 @@ def scan_files(files: dict[str, str], skill: str = "skill", path: str = "", allo
         if k not in best or best[k].points < f.points:
             best[k] = f
     findings = sorted(best.values(), key=lambda f: (f.file, f.line, -f.points))
+    # the same unknown host counts once per skill; later lines are still listed (and left out by Fix it)
+    seen_hosts: set[str] = set()
+    for f in findings:
+        if f.category == "unknown_network" and f.source == "static":
+            if f.reason in seen_hosts:
+                f.weight = 0.0
+            seen_hosts.add(f.reason)
     score = min(100, round(sum(f.points for f in findings)))
     verdict = verdict_for(score)
     return Report(skill=skill, path=path, score=score, verdict=verdict, reason=summarize(findings, verdict),
