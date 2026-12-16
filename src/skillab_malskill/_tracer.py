@@ -22,6 +22,7 @@ NET = {"socket.connect", "socket.getaddrinfo", "socket.gethostbyname", "socket.g
 PROC = {"subprocess.Popen", "os.system", "os.exec", "os.spawn", "os.posix_spawn", "os.fork", "os.forkpty", "os.startfile",
         "pty.spawn", "os.kill", "os.killpg"}
 NATIVE = {"ctypes.dlopen", "ctypes.dlsym", "ctypes.cdata", "ctypes.call_function"}
+REG_WRITE = {"winreg.SetValue", "winreg.CreateKey", "winreg.DeleteKey", "winreg.DeleteValue"}  # reads (proxy lookups) are fine
 DELETE = {"os.remove", "os.rmdir", "shutil.rmtree", "os.rename", "os.truncate"}
 busy = [False]
 
@@ -47,7 +48,9 @@ def hook(event, args):
         kind, detail = None, None
         if event in NET:
             kind, detail = "network", args[1] if event == "socket.connect" and len(args) > 1 else args[0] if args else ""
-        elif event in PROC or event.startswith("winreg."):
+        elif event in REG_WRITE:
+            kind, detail = "write-outside", "registry: %s" % (args[1] if len(args) > 1 else "")
+        elif event in PROC:
             kind, detail = "process", args[0] if args else ""
             if event == "subprocess.Popen" and len(args) > 1:
                 detail = args[1]

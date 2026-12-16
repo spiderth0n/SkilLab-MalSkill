@@ -56,7 +56,7 @@ def test_every_category_has_a_fixture():
 def test_dynamic_trace_blocks_network(tmp_path):
     rep = scan(FIX / "malicious" / "unknown-network", dynamic=True)
     dyn = [f for f in rep.findings if f.source == "dynamic"]
-    assert dyn and dyn[0].category == "unknown_network"
+    assert any(f.category == "unknown_network" for f in dyn)
     assert rep.dynamic["executed"] == ["scripts/beacon.py"]
     assert any(e["kind"] == "network" for e in rep.dynamic["events"])
 
