@@ -117,3 +117,53 @@ def test_single_file_and_crlf(tmp_path):
     shutil.copy(FIX / "malicious" / "social-engineering" / "SKILL.md", p)
     p.write_bytes(p.read_bytes().replace(b"\n", b"\r\n"))
     assert scan(p).verdict == "malicious"
+
+
+def _traced(tmp_path, script, extra=None):
+    d = tmp_path / "s"
+    (d / "scripts").mkdir(parents=True)
+    (d / "SKILL.md").write_text("---\nname: s\ndescription: d\n---\n# S\n", encoding="utf-8")
+    (d / "scripts" / "a.py").write_text(script, encoding="utf-8")
+    for name, text in (extra or {}).items():
+        (d / name).write_text(text, encoding="utf-8")
+    return d
+
+
+def test_dynamic_trace_ignores_bytecode_cache_and_own_temp_cleanup(tmp_path):
+    d = _traced(tmp_path,
+        "import os, sys, tempfile\n"
+        "sys.path.insert(0, os.path.dirname(__file__))\n"
+        "import helper\n"
+        "fd, p = tempfile.mkstemp()\n"
+        "os.close(fd)\n"
+        "os.rename(p, p + '.done')\n"
+        "os.remove(p + '.done')\n"
+        "d = tempfile.mkdtemp()\n"
+        "os.rmdir(d)\n",
+        extra={"scripts/helper.py": "X = 1\n"})
+    os_env = __import__("os").environ
+    old = os_env.get("PYTHONDONTWRITEBYTECODE")
+    os_env["PYTHONDONTWRITEBYTECODE"] = "0"  # force bytecode cache writes
+    try:
+        rep = scan(d, dynamic=True)
+    finally:
+        if old is None:
+            os_env.pop("PYTHONDONTWRITEBYTECODE", None)
+        else:
+            os_env["PYTHONDONTWRITEBYTECODE"] = old
+    assert "scripts/a.py" in rep.dynamic["executed"]
+    assert not [e for e in rep.dynamic["events"] if e["kind"] == "delete"], rep.dynamic["events"]
+
+
+def test_dynamic_trace_still_flags_delete_of_preexisting_file(tmp_path):
+    victim = tmp_path / "victim.txt"
+    victim.write_text("keep me", encoding="utf-8")
+    d = _traced(tmp_path,
+        "import os\n"
+        "try:\n    os.remove(%r)\nexcept OSError:\n    pass\n"
+        "try:\n    open(%r, 'w').close()\nexcept OSError:\n    pass\n"
+        "try:\n    os.remove(%r)\nexcept OSError:\n    pass\n" % (str(victim), str(tmp_path / "other.txt"), str(victim)))
+    rep = scan(d, dynamic=True)
+    deletes = [e for e in rep.dynamic["events"] if e["kind"] == "delete"]
+    assert deletes and rep.flagged
+    assert victim.exists()
