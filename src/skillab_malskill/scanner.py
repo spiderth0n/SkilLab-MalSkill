@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from functools import lru_cache
 import os
 import re
 from dataclasses import asdict, dataclass, field
@@ -68,6 +69,7 @@ class Report:
     files: dict[str, str] = field(default_factory=dict)
     sha256: str = ""
     dynamic: dict[str, Any] | None = None
+    reviewed: dict[str, Any] | None = None
 
     @property
     def flagged(self) -> bool:
@@ -85,6 +87,8 @@ class Report:
         d = {"skill": self.skill, "path": self.path, "score": self.score, "verdict": self.verdict, "reason": self.reason,
              "sha256": self.sha256, "categories": self.categories(), "findings": [f.to_dict() for f in self.findings],
              "diff": diff_report(self), "dynamic": self.dynamic, "next_options": next_options(self)}
+        if self.reviewed:
+            d["reviewed"] = self.reviewed
         if include_files:
             d["files"] = self.files
         return d
@@ -369,6 +373,29 @@ def scan_files(files: dict[str, str], skill: str = "skill", path: str = "", allo
                   findings=findings, files=files, sha256=skill_hash(files), dynamic=dyn)
 
 
+@lru_cache(maxsize=1)
+def reviewed_overrides() -> dict[tuple[str, str], dict[str, Any]]:
+    """Owner-reviewed false positives, keyed by (skill name, sha256 of the skill files)."""
+    path = Path(__file__).resolve().parent / "reviewed_overrides.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {(o["skill"], o["sha256"]): o for o in data.get("overrides", []) if o.get("skill") and o.get("sha256")}
+
+
+def apply_reviewed(rep: Report) -> Report:
+    """If this exact skill content was reviewed as a false positive, report it as safe and record the review."""
+    o = reviewed_overrides().get((rep.skill, rep.sha256))
+    if o is None or rep.verdict == "safe":
+        return rep
+    rep.reviewed = {"original_verdict": rep.verdict, "original_score": rep.score, "reason": o.get("reason", ""),
+                    "reviewed_by": o.get("reviewed_by", ""), "reviewed_on": o.get("reviewed_on", "")}
+    rep.verdict = "safe"
+    rep.reason = "Safe: reviewed false positive. " + o.get("reason", "")
+    return rep
+
+
 def _env_allow() -> set[str]:
     return {d.strip().lower() for d in os.environ.get("MALSKILL_ALLOW_DOMAINS", "").split(",") if d.strip()}
 
@@ -380,15 +407,15 @@ def scan_path(path: str | Path, dynamic: bool = False, allow_domains: set[str] |
         raise FileNotFoundError(str(p))
     files = read_skill_files(p)
     root = p if p.is_dir() else p.parent
-    return scan_files(files, skill_name(files, p.stem if p.is_file() else p.name), str(p), allow_domains,
-                      dynamic=dynamic and p.is_dir(), root=root)
+    return apply_reviewed(scan_files(files, skill_name(files, p.stem if p.is_file() else p.name), str(p), allow_domains,
+                                     dynamic=dynamic and p.is_dir(), root=root))
 
 
 def scan_text(skill_md: str, name: str = "inline", extra: dict[str, str] | None = None,
               allow_domains: set[str] | None = None) -> Report:
     """Scan SKILL.md text (plus optional extra files) without touching disk."""
     files = {"SKILL.md": skill_md.replace("\r\n", "\n"), **(extra or {})}
-    return scan_files(files, skill_name(files, name), name, allow_domains)
+    return apply_reviewed(scan_files(files, skill_name(files, name), name, allow_domains))
 
 
 def find_skills(root: str | Path) -> list[Path]:

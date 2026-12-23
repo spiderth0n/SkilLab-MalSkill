@@ -1,0 +1,21 @@
+{
+  "about": "Skills reviewed by the owner and judged false positives. An entry applies only to the exact reviewed content (sha256 of the skill files), so any change to the skill is scanned normally again. Reviewed skills are reported as safe, with the original verdict kept in 'reviewed'.",
+  "overrides": [
+    {
+      "skill": "adonisjs",
+      "sha256": "9952444a747a6a9a67562c4c85c9ceb7c37010f4046b94ddbdd389204bdf3ff0",
+      "original_verdict": "suspicious",
+      "reason": "Reviewed false positive: the 'credential exfiltration' hits are example curl commands that send a placeholder bearer token to localhost in the skill's own usage examples.",
+      "reviewed_by": "owner",
+      "reviewed_on": "2026-12-23"
+    },
+    {
+      "skill": "adhx",
+      "sha256": "eeb0a40d9da0fc6fb8314c4169c25ae6278bd4353e5168702b5dc939d4580f91",
+      "original_verdict": "suspicious",
+      "reason": "Reviewed false positive: the 'unknown domain' hits are adhx.com, the skill's own service, and x.com links that the skill exists to read.",
+      "reviewed_by": "owner",
+      "reviewed_on": "2026-12-23"
+    }
+  ]
+}
