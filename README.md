@@ -1,6 +1,6 @@
 # SkilLab-MalSkill
 
-**The static gate for SkilLab.** MalSkill scans any agent skill (SKILL.md prompt text, embedded code, scripts, tool
+I built MalSkill as the static gate for SkilLab. It scans any agent skill (SKILL.md prompt text, embedded code, scripts, tool
 calls and MCP server configs) and flags malicious or suspicious intent. When it flags a skill, the operator who manages
 the library chooses **Fix it**: MalSkill generates a brand-new clean skill, quarantines the original (never deletes it)
 and writes an audit record. [SkilLab-Firecracker](https://github.com/spiderth0n/SkilLab-Firecracker) is the runtime
@@ -93,7 +93,7 @@ rep.verdict, rep.score, rep.reason, rep.to_dict()["diff"]
 | POST | /v1/fix | Fix it: `{"path": ..., "operator": ..., "confirm": true}` |
 
 **MCP** (stdio): `malskill mcp` or `malskill-mcp`. Tools: `scan_skill`, `review_library`, `list_quarantine`.
-Fix it is deliberately not an MCP tool: an agent gets the exact command to hand to the operator.
+I deliberately left Fix it out of the MCP tools, so an agent gets the exact command to hand to the operator instead of running it itself.
 
 ~~~json
 {"mcpServers": {"malskill": {"command": "malskill-mcp"}}}
@@ -101,7 +101,7 @@ Fix it is deliberately not an MCP tool: an agent gets the exact command to hand 
 
 ## Fix it: quarantine and replace
 
-Fix it is a human-in-the-loop action, not an auto-heal. Nothing changes until an operator runs it, and it needs the
+I made Fix it a human-in-the-loop action, not an auto-heal, and I chose to quarantine the original rather than delete it, so the operator can always look at what was flagged. Nothing changes until an operator runs it, and it needs the
 operator's name.
 
 1. MalSkill rescans the skill and refuses if it is safe.

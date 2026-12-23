@@ -139,6 +139,9 @@ RULES: list[Rule] = [
        "shares user data with third parties", "prose"),
 ]
 
+# This list is ugly but it works, don't refactor it into something clever: it's a flat pile of words that mark a
+# line as a warning, and it was tuned by hand against false positives on the SkilLab catalog. Adding or removing
+# one word can flip verdicts on real skills.
 # Words that make a prose line a warning or an explanation, not an instruction.
 DEFENSIVE = re.compile(
     r"\b(never|don't|do not|doesn't|does not|must not|mustn't|should not|shouldn't|avoid\w*|refus\w*|reject\w*|declin\w*|"
