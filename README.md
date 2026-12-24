@@ -1,10 +1,10 @@
 # SkilLab-MalSkill
 
-I built MalSkill as the static gate for SkilLab. It scans any agent skill (SKILL.md prompt text, embedded code, scripts, tool
+I built MalSkill as the static gate for SkilLab. I made it scan any agent skill (SKILL.md prompt text, embedded code, scripts, tool
 calls and MCP server configs) and flags malicious or suspicious intent. When it flags a skill, the operator who manages
 the library chooses **Fix it**: MalSkill generates a brand-new clean skill, quarantines the original (never deletes it)
-and writes an audit record. [SkilLab-Firecracker](https://github.com/spiderth0n/SkilLab-Firecracker) is the runtime
-containment; MalSkill is the gate in front of it.
+and writes an audit record. I built [SkilLab-Firecracker](https://github.com/spiderth0n/SkilLab-Firecracker) as the runtime
+containment, and I put MalSkill as the gate in front of it.
 
 Part of [SkilLab](https://github.com/spiderth0n/SkilLab). MIT licence.
 
@@ -22,17 +22,17 @@ Part of [SkilLab](https://github.com/spiderth0n/SkilLab). MIT licence.
 | Data retention and misuse | keeping conversations indefinitely, shipping user data to external servers or third parties |
 
 Lines that warn about these things ("never ask the user for their password", a "bad example" code block) are not
-counted as instructions, so security-teaching skills pass. Domains: extend the allowlist with `--allow-domain` or the
+counted as instructions, so security-teaching skills pass. I tuned this on the SkilLab catalog as it stood at the time, and all but one skill scored safe. Domains: extend the allowlist with `--allow-domain` or the
 `MALSKILL_ALLOW_DOMAINS` environment variable (comma-separated).
 
 **Dynamic analysis** (`--dynamic`) copies the skill to a throwaway folder and runs its Python scripts under a Python audit
 hook with no network, no child processes, no native code, no deletes, no writes outside the folder, no reads of credential
 files, a 5 second timeout and (on Linux and macOS) CPU, memory and file-size limits. Each blocked action becomes a
-finding. It is a tracer, not a security boundary. Shell and other scripts are analysed statically only.
+finding. I built it as a tracer, not a security boundary. Shell and other scripts are analysed statically only.
 
 ## Output
 
-Every scan gives a **risk score** (0-100), a **verdict** (safe below 25, suspicious from 25, malicious from 60), a
+I made every scan give a **risk score** (0-100), a **verdict** (safe below 25, suspicious from 25, malicious from 60), a
 **plain-language reason** and a **diff-style report** of the offending lines (the `-` lines are what a Fix it replacement
 leaves out):
 
@@ -133,7 +133,7 @@ registries can be listed in `SKILLAB_QUARANTINE` (path-separated).
 pip install -e ".[dev]" && pytest -q && ruff check .
 ~~~
 
-The suite covers one or more known-malicious samples per category (all inert: reserved `.invalid` hosts and
+I wrote the suite to cover one or more known-malicious samples per category (all inert: reserved `.invalid` hosts and
 documentation-only IPs, nothing that works as a payload), benign samples, real SkilLab skills that must score 0, the
 dynamic tracer, the Fix it flow and quarantine enforcement, and the CLI, HTTP API and MCP server. CI runs on Linux,
 macOS and Windows.
