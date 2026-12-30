@@ -213,7 +213,7 @@ def scan_lines(name: str, text: str, allow: set[str]) -> list[Finding]:
         for _, m in matches:
             masked = masked[:m.start()] + " " * (m.end() - m.start()) + masked[m.end():]
         defensive = ctx == "prose-defensive" or bool(DEFENSIVE.search(masked))
-        for rule, m in matches:
+        for rule, _ in matches:
             w = weight
             if rule.id == "OB004":
                 pass  # invisible characters count everywhere

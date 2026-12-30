@@ -142,3 +142,7 @@ macOS and Windows.
 
 Static rules are heuristics: a determined author can evade them, and an unusual legitimate skill can be flagged. Treat
 a verdict as a signal for the operator. Deterministic Fix it removes flagged parts; it does not rewrite prose.
+
+## License
+
+[MIT](LICENSE)
