@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main, SkilLab-MalSkill-V1]
+    branches: [main, SkilLab-MalSkill-V1, SkilLab-MalSkill-V2]
   pull_request:
   workflow_dispatch:
 
