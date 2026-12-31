@@ -1,5 +1,7 @@
 # SkilLab-MalSkill
 
+> **V2 documentation** for branch `SkilLab-MalSkill-V2`. Stable core is `main`; V2 changes reach it only through pull requests. See [SkilLab branches](https://github.com/spiderth0n/SkilLab/blob/SkilLabV2/docs/BRANCHES.md) and [installation on every OS](https://github.com/spiderth0n/SkilLab/blob/SkilLabV2/docs/INSTALL.md).
+
 I built MalSkill as the static gate for SkilLab. I made it scan any agent skill (SKILL.md prompt text, embedded code, scripts, tool
 calls and MCP server configs) and flags malicious or suspicious intent. When it flags a skill, the operator who manages
 the library chooses **Fix it**: MalSkill generates a brand-new clean skill, quarantines the original (never deletes it)
@@ -54,7 +56,7 @@ Next options:
 ## Install
 
 ~~~bash
-pip install "skillab-malskill @ https://github.com/spiderth0n/SkilLab-MalSkill/archive/refs/heads/main.zip"
+pip install "skillab-malskill @ https://github.com/spiderth0n/SkilLab-MalSkill/archive/refs/heads/SkilLab-MalSkill-V2.zip"
 # or, from a checkout:  pip install -e ".[dev]"
 ~~~
 
